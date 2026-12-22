@@ -43,6 +43,20 @@ On Windows PowerShell use the absolute repository path, for example `"$($PWD.Pat
 
 The server waits for initialize and notifications/initialized before tool calls. Ping is allowed before initialization. Input frames are capped at 1 MiB by default; configure #:max-frame-bytes as needed. Tool output and diagnostics are separated from protocol stdout. Application authorization, approval, audit and input schema enforcement remain with the caller.
 
+## Tools from a Keel operation table
+
+When the application describes its operations with [Keel](https://github.com/turlamai/keel) (`keel/operation`), the same table that drives its CLI also drives its MCP server:
+
+```racket
+#lang racket/base
+(require keel/operation mcp-stdio mcp-stdio/operations)
+(serve #:name "example" #:version "0.1"
+       #:tools (tools-from-operations table
+                                       #:allowed? read-only-operation?))
+```
+
+Each operation becomes one tool with an input schema derived from its declared parameter types. Arguments are validated by Keel before the handler runs and the result after it; errors are returned as JSON text with `code`, `message` and `data` and `isError` set, so an agent sees the same contract as a CLI caller. `#:allowed?` filters which operations a session exposes; authorization stays with the application.
+
 Clients, HTTP transport, cancellation, resources and prompts are outside this initial scope.
 
 [API notes](docs/api.md) · [Implementation tracker](https://github.com/turlamai/mcp-stdio/issues/1)
