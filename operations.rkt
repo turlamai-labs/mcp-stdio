@@ -62,20 +62,24 @@
     [else (error 'tools-from-operations "unknown reference: ~a" name)]))
 
 ;; The input schema of one operation: an object with the declared parameters,
-;; closed to unknown keys, with optional parameters left out of `required`.
+;; closed to unknown keys. `required` is only present when at least one
+;; parameter is mandatory, so every-operation-optional tools produce a plain
+;; object schema.
 (define (operation->input-schema operation table)
   (define schema (operation-table-schema table))
   (define parameters (schema-command-parameters (operation-command operation)))
-  (hasheq 'type "object"
-          'properties
-          (for/hasheq ([parameter (in-list parameters)])
-            (values (string->symbol (schema-parameter-name parameter))
-                    (type->json-schema (schema-parameter-type parameter) schema)))
-          'required
-          (for/list ([parameter (in-list parameters)]
-                     #:unless (optional-type? (schema-parameter-type parameter)))
-            (schema-parameter-name parameter))
-          'additionalProperties #f))
+  (define required
+    (for/list ([parameter (in-list parameters)]
+               #:unless (optional-type? (schema-parameter-type parameter)))
+      (schema-parameter-name parameter)))
+  (apply hasheq
+         (append (list 'type "object"
+                       'properties
+                       (for/hasheq ([parameter (in-list parameters)])
+                         (values (string->symbol (schema-parameter-name parameter))
+                                 (type->json-schema (schema-parameter-type parameter) schema))))
+                 (if (null? required) '() (list 'required required))
+                 (list 'additionalProperties #f))))
 
 ;; MCP arguments arrive as a jsexpr with symbol or string keys. Keel wants a
 ;; canonical map with string keys and app-null for JSON null.
