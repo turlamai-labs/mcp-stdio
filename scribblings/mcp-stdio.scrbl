@@ -42,3 +42,35 @@ cancellation, HTTP transport, resources or prompts.
 
 @section{Tool attempt observer}
 The optional @racket[#:on-tool-attempt] procedure accepts the requested tool name and raw arguments. It runs before dispatch or rejection of an unknown tool or invalid arguments, after initialization and envelope validation. Its return value is ignored. An exception blocks dispatch and returns JSON-RPC error -32603 without exposing the exception. Output is redirected to the log port. The default callback does nothing. Notifications, malformed envelopes and pre-initialization calls are not observed. Applications are responsible for audit durability and redaction of sensitive arguments.
+
+@section[#:tag "operations"]{Tools from a Keel operation table}
+@defmodule[mcp-stdio/operations]
+
+@defproc[(tools-from-operations [table operation-table?]
+                                [#:allowed? allowed? (-> operation? any/c) (lambda (op) #t)])
+         (listof tool?)]{
+Builds one tool per operation of a Keel @racket[operation-table], sorted by
+name, so an application's CLI (through @racket[keel/cli]) and its MCP server
+expose the same operations with the same validation. Each tool's input schema
+is derived from the declared parameter types. @racket{#:allowed?} receives
+each operation and decides whether it becomes a tool; authorization itself
+stays with the application.
+}
+
+@defproc[(operation->input-schema [operation operation?] [table operation-table?]) hash?]{
+The JSON Schema object for one operation's arguments: a closed object whose
+@racket{required} lists every non-optional parameter.
+}
+
+@defproc[(type->json-schema [type keel-type?] [schema app-schema?]) hash?]{
+JSON Schema for one Keel type. Int64 maps to integer, Float64 to number,
+String to string, Bool to boolean, Null and Unit to null, lists to array,
+maps to an object with @racket{additionalProperties}, records to a closed
+object, enums to a string enum. Optional is transparent and Value is untyped.
+Bytes has no JSON form and raises @racket[exn:fail:contract].
+
+Handlers convert MCP arguments to Keel values, call the operation through
+Keel and return the result as JSON text. Keel errors are returned as JSON
+text with @racket{code}, @racket{message} and @racket{data}, with
+@racket{isError} set.
+}

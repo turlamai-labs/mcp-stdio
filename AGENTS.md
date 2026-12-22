@@ -2,6 +2,10 @@
 
 - Keep this package a small, headless Racket stdio server library. Application
   tools, authorization, approvals and audit policies stay in the consumers.
+- `mcp-stdio/operations` builds tools from a Keel operation table, so an
+  application's CLI and MCP server share one operation table. Keel is the
+  only runtime dependency besides base; do not add schema or validation logic
+  here that belongs in Keel.
 - Specify supported MCP revisions against the upstream spec and verify the host
   compatibility used by the existing consumers. Keep stdout for protocol
   messages and send diagnostics to stderr.

@@ -12,6 +12,9 @@ jobs:
       - uses: Bogdanp/setup-racket@v1.14
         with:
           version: '9.0'
+      # Keel's operation table modules are required; the package catalog
+      # mirrors git main with a delay, so install from the repository.
+      - run: raco pkg install --auto --no-docs https://github.com/turlamai/keel.git
       - run: raco pkg install --auto --name mcp-stdio --link "${{ github.workspace }}"
       - run: raco test -p mcp-stdio
       - run: raco setup --check-pkg-deps --pkgs mcp-stdio

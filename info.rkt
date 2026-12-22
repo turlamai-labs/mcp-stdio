@@ -1,9 +1,9 @@
 #lang info
 (define name "mcp-stdio")
 (define collection "mcp-stdio")
-(define deps '("base"))
+(define deps '("base" "keel"))
 (define build-deps '("rackunit-lib" "scribble-lib" "racket-doc"))
-(define version "0.1")
+(define version "0.2")
 (define pkg-desc "Port-based MCP stdio server")
 (define pkg-authors '(turlamai))
 (define license 'MIT)
