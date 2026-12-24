@@ -45,7 +45,7 @@ The server waits for initialize and notifications/initialized before tool calls.
 
 ## Tools from a Keel operation table
 
-When the application describes its operations with [Keel](https://github.com/turlamai/keel) (`keel/operation`), the same table that drives its CLI also drives its MCP server:
+When the application describes its operations with [Keel](https://github.com/turlamai-labs/keel) (`keel/operation`), the same table that drives its CLI also drives its MCP server:
 
 ```racket
 #lang racket/base
@@ -59,6 +59,6 @@ Each operation becomes one tool with an input schema derived from its declared p
 
 Clients, HTTP transport, cancellation, resources and prompts are outside this initial scope.
 
-[API notes](docs/api.md) · [Implementation tracker](https://github.com/turlamai/mcp-stdio/issues/1)
+[API notes](docs/api.md) · [Implementation tracker](https://github.com/turlamai-labs/mcp-stdio/issues/1)
 
 MIT — see LICENSE.

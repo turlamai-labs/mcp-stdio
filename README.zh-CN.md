@@ -42,7 +42,7 @@ Windows PowerShell 下使用仓库绝对路径，例如 `"$($PWD.Path)"`。
 
 ## 从 Keel 操作表生成工具
 
-应用用 [Keel](https://github.com/turlamai/keel)（`keel/operation`）描述自己的操作后，驱动 CLI 的那张操作表也可以直接驱动 MCP 服务：
+应用用 [Keel](https://github.com/turlamai-labs/keel)（`keel/operation`）描述自己的操作后，驱动 CLI 的那张操作表也可以直接驱动 MCP 服务：
 
 ```racket
 #lang racket/base
@@ -56,6 +56,6 @@ Windows PowerShell 下使用仓库绝对路径，例如 `"$($PWD.Path)"`。
 
 客户端、HTTP 传输、取消操作、资源和提示词不属于当前实现范围。
 
-[API 说明](docs/api.md) · [实施任务](https://github.com/turlamai/mcp-stdio/issues/1)
+[API 说明](docs/api.md) · [实施任务](https://github.com/turlamai-labs/mcp-stdio/issues/1)
 
 MIT，详见 LICENSE。
