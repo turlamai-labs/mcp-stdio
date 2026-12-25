@@ -40,7 +40,13 @@ jobs:
           for scope in installation user; do
             raco pkg uninstall --force --batch --no-setup --scope "$scope" mcp-stdio 2>/dev/null || true
           done
-      - run: raco pkg install --auto --no-docs https://github.com/turlamai-labs/keel.git
+      - name: Install Keel from the repository
+        shell: bash
+        run: |
+          for scope in installation user; do
+            raco pkg uninstall --force --batch --no-setup --scope "$scope" keel 2>/dev/null || true
+          done
+          raco pkg install --auto --no-docs https://github.com/turlamai-labs/keel.git
       - run: raco pkg install --auto --name mcp-stdio --link "${{ github.workspace }}"
       - run: raco test -p mcp-stdio
       - run: raco setup --check-pkg-deps --pkgs mcp-stdio
