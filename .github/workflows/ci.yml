@@ -5,19 +5,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-vmpal, windows-latest]
+        os: [[self-hosted, linux, x64], macos-vmpal, [self-hosted, windows, x64]]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: Bogdanp/setup-racket@v1.14
-        if: runner.os != 'macOS'
-        with:
-          version: '9.0'
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
+          # Racket is preinstalled on every shared self-hosted runner.
           version="9.0"
           case "$version" in stable|current) version=9.3 ;; esac
           echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
