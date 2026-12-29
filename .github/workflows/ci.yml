@@ -27,34 +27,18 @@ jobs:
       - run: raco test -p mcp-stdio
       - run: raco setup --check-pkg-deps --pkgs mcp-stdio
 
-  # Hosted macOS minutes are exhausted on the free plan. The macOS leg runs on
-  # the organization's Apple-silicon self-hosted runner, never for fork pull requests.
+  # Hosted Apple-silicon macOS leg; never for fork pull requests.
   test-macos:
-    timeout-minutes: 20
+    timeout-minutes: 30
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: [self-hosted, macos-vmpal]
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      # The runner reaches mirror.racket-lang.org but not download.racket-lang.org, and
-      # setup-racket needs passwordless sudo on macOS, so Racket is preinstalled on it.
-      - name: Select Racket 9.0
-        shell: bash
-        run: echo "$HOME/tools/racket-9.0/bin" >> "$GITHUB_PATH"
-      # The runner's Racket installation persists between jobs; drop the package
-      # of an earlier run so the current sources are installed fresh.
-      - name: Remove package left by an earlier run
-        shell: bash
-        run: |
-          for scope in installation user; do
-            raco pkg uninstall --force --batch --no-setup --scope "$scope" mcp-stdio 2>/dev/null || true
-          done
-      - name: Install Keel from the repository
-        shell: bash
-        run: |
-          for scope in installation user; do
-            raco pkg uninstall --force --batch --no-setup --scope "$scope" keel 2>/dev/null || true
-          done
-          raco pkg install --auto --no-docs https://github.com/turlamai-labs/keel.git
+      - uses: Bogdanp/setup-racket@v1.14
+        with:
+          version: '9.0'
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - run: raco pkg install --auto --no-docs https://github.com/turlamai-labs/keel.git
       - run: raco pkg install --auto --name mcp-stdio --link "${{ github.workspace }}"
       - run: raco test -p mcp-stdio
       - run: raco setup --check-pkg-deps --pkgs mcp-stdio
