@@ -4,6 +4,9 @@ on:
     paths-ignore: ["README.md", "README.zh-CN.md"]
   pull_request:
     paths-ignore: ["README.md", "README.zh-CN.md"]
+  schedule:
+    - cron: "0 6 * * *"
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -29,6 +32,7 @@ jobs:
 
   # Hosted Apple-silicon macOS leg; never for fork pull requests.
   test-macos:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
     timeout-minutes: 30
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: macos-15
