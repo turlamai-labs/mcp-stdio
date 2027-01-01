@@ -32,9 +32,8 @@ jobs:
 
   # Hosted Apple-silicon macOS leg; never for fork pull requests.
   test-macos:
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
     timeout-minutes: 30
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')) }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
